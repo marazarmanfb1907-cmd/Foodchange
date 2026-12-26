@@ -89,7 +89,7 @@ function publish(){if(!v("ti")||!v("pl"))return toast("Yemek adı ve işletme ge
 function delAd(id){db.collection("ads").doc(id).delete().catch(fail);go("home")}
 const chatOf=id=>S.offers.find(o=>o.id==id);
 async function offer(ad){const a=S.ads.find(a=>a.id==ad),id=ad+"_"+uid();if(!chatOf(id))try{await db.collection("chats").doc(id).set({ad,title:a.title,members:[a.by,uid()],names:[a.name,user().displayName||"Üye"],msgs:[{u:uid(),x:"Değişim teklif ediyorum.",t:Date.now()}]})}catch(e){return fail(e)}go("chat",id)}
-function send(id){const x=v("mg");if(!x)return;if(/\d[\d\s]{8,}|@/.test(x))return toast("İletişim bilgisi paylaşılamaz");$("mg").value="";db.collection("chats").doc(id).update({msgs:firebase.firestore.FieldValue.arrayUnion({u:uid(),x,t:Date.now()})}).catch(fail)}
+function send(id){const x=v("mg");if(!x)return;$("mg").value="";db.collection("chats").doc(id).update({msgs:firebase.firestore.FieldValue.arrayUnion({u:uid(),x,t:Date.now()})}).catch(fail)}
 function mapView(a){const c=a&&a.lat?[a.lat,a.lng]:pos||[41.015,28.95];return MAPKEY?'<div id="map"></div>':`<iframe src="https://maps.google.com/maps?q=${c}&z=14&output=embed"></iframe>`}
 function gmap(){if(!MAPKEY||!$("map"))return;const draw=()=>{const m=new google.maps.Map($("map"),{center:{lat:(pos||[41.015])[0],lng:pos?pos[1]:28.95},zoom:14});S.ads.filter(a=>a.lat).forEach(a=>new google.maps.Marker({map:m,position:{lat:a.lat,lng:a.lng},title:a.title}).addListener("click",()=>go("ad",a.id)))};if(window.google)return draw();window.gm=draw;const s=document.createElement("script");s.src="https://maps.googleapis.com/maps/api/js?key="+MAPKEY+"&callback=gm";document.head.append(s)}
 async function del(){try{await user().reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user().email,$("dp").value));const b=db.batch();S.ads.filter(a=>a.by==uid()).forEach(a=>b.delete(db.collection("ads").doc(a.id)));S.offers.forEach(o=>b.delete(db.collection("chats").doc(o.id)));await b.commit();await user().delete();go("welcome")}catch(e){fail(e)}}
@@ -146,7 +146,7 @@ P.profile=()=>{const m=S.ads.filter(a=>a.by==uid()),n=user().displayName||"Üye"
 P.edit=()=>head("Profil Bilgileri")+`<input id="nm" placeholder="Ad Soyad" value="${esc(user().displayName||"")}"><input id="co" placeholder="Çalıştığınız işletme / şirket" value="${esc(me.company||"")}">`+btn("Kaydet","v('nm')?saveMe({name:v('nm'),company:v('co')}):toast('Ad gerekli')","p")+(me.photo?btn("Profil fotoğrafını kaldır","saveMe({photo:''})"):"");
 const IC={home:'<path d="M3 11l9-8 9 8v10H3zM10 21v-6h4v6"/>',map:'<path d="M12 22s-7-7-7-12a7 7 0 0114 0c0 5-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/>',msgs:'<path d="M12 3a9 9 0 11-4 17l-5 1 1.5-4.5A9 9 0 0112 3z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/>',profile:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-9 16-9 16 0z"/>'};
 const oldRender=render;render=()=>{oldRender();const n=document.querySelector("nav");if(n)n.innerHTML=[["home","Ana Sayfa"],["map","Harita"],["add",""],["msgs","Mesajlar"],["profile","Profil"]].map(([p,t])=>p=="add"?`<button class="plus" aria-label="İlan ver" onclick="go('add')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:`<button class="${page==p?"on":""}" onclick="go('${p}')"><svg viewBox="0 0 24 24">${IC[p]}</svg>${t}</button>`).join("")};
-P.login=(f=>()=>f().split('<p class="ce m">veya')[0])(P.login);P.register=(f=>()=>f().split('<button class="b off"')[0])(P.register);let rates=[],stops=[];const VER=2,APK="https://foodchange.com.tr/FoodChange.apk",SITE="https://foodchange.com.tr/";
+P.login=(f=>()=>f().split('<p class="ce m">veya')[0])(P.login);P.register=(f=>()=>f().split('<button class="b off"')[0])(P.register);let rates=[],stops=[];const VER=3,APK="https://foodchange.com.tr/FoodChange.apk",SITE="https://foodchange.com.tr/";
 expired=a=>a.done||a.exp&&a.exp<Date.now();
 const oldLeft=left;left=a=>a.done?"Tamamlandı":oldLeft(a);
 const avg=id=>{const r=rates.filter(x=>x.to==id);return r.length?"★ "+(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1)+" ("+r.length+")":"Henüz puan yok"};
@@ -181,6 +181,26 @@ P.fb=()=>head(arg)+'<textarea id="tx" rows="7" placeholder="Açıklayın (şikâ
 P.about=()=>head("Hakkında")+logo+`<p class="ce">Çalışanların yemeklerini ücretsiz değiştirmesi için.</p><p class="ce m">Sürüm ${VER}<br>foodchange@icloud.com</p>`+btn("Uygulamayı Paylaş","share()","p");
 function share(){const t="FoodChange ile yemeğini değiştir! iPhone: "+SITE+" Android: "+APK;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard?.writeText(t).then(()=>toast("Bağlantılar kopyalandı"))}
 function update(){fetch("version.json?"+Date.now()).then(r=>r.json()).then(j=>{if(j.web>VER)return location.replace("?v="+j.web);toast("Sürümünüz güncel")}).catch(()=>toast("Sürüm kontrol edilemedi"))}
+const W1="FoodChange kullanıcı güvenliği için telefon numarası ve sosyal medya iletişim bilgilerinin paylaşılmasına izin verilmez. Lütfen görüşmenize uygulama üzerinden devam edin.";
+const W2="Mesajınız uygun olmayan ifadeler içeriyor. FoodChange’de kullanıcıların birbirleriyle saygılı ve güvenli iletişim kurmasını bekliyoruz. Lütfen mesajınızı düzenleyin.";
+function check(x){const low=x.toLocaleLowerCase("tr").replace(/https?:\/\/(maps\.app\.goo\.gl|maps\.google\.com|(www\.)?google\.com\/maps)\S*/g," ");
+const a=low.replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"}[c]));
+if(/\d{10}/.test(a.replace(/o(?=[\s.\-()]*\d)/g,"0").replace(/(\d)[\s.\-()_\/*]+(?=\d)/g,"$1")))return W1;
+let run=0;for(const t of a.split(/[^a-z0-9]+/).filter(Boolean)){run=/^(\d{1,3}|sifir|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz)$/.test(t)?run+1:0;if(run>=7)return W1}
+if(/https?:|www\.|[a-z0-9]\.(com|net|org|me|ly|gg|io)\b|@\s*[a-z0-9_.]{3}/.test(a))return W1;
+if(/\b(whats?app?|wat?sapp?|vatsap|wp|insta|instagram|ig|facebook|face|fb|tiktok|snapchat|snap|telegram|discord|twitter)\b/.test(a)||/whatsapp|instagram|facebook|tiktok|snapchat|telegram/.test(a.replace(/[^a-z]/g,"")))return W1;
+const words=[];let one="";for(const t of low.replace(/[@4]/g,"a").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/[$5]/g,"s").replace(/(.)\1{2,}/g,"$1").split(/[^a-zçğıöşü]+/)){if(t.length==1){one+=t;continue}if(one){words.push(one);one=""}if(t)words.push(t)}if(one)words.push(one);
+if(words.some(w=>/^(amk|aq|amq|oç|piç|göt|sik)$/.test(w)||/^(amına|amcık|orospu|orosbu|siktir|sikey|sikik|yarra[kğ]|gavat|pezevenk|ibne|yavşa[kğ]|kahpe|kaltak|şerefsiz|haysiyetsiz|salak|aptal|gerizekal|dangalak|ahmak|piçl|göt(ün|üne| veren)$|öldürürüm|öldüreceğim|gebert|döverim|döveceğim)/.test(w)))return W2;
+return""}
+send=(f=>id=>{const m=check(v("mg"));if(m)return toast(m);if(v("mg").length>500)return toast("Mesaj en fazla 500 karakter olabilir");f(id)})(send);
+P.chat=(f=>()=>f().replace('</p>','</p><p class="m ce"><small>Güvenli bir takas deneyimi için takas isteklerinizi, teslimat görüşmelerinizi ve takas onayınızı FoodChange üzerinden gerçekleştirin.</small></p>'))(P.chat);
+let model;const BAD=/^(person|bird|cat|dog|horse|sheep|cow|elephant|bear|zebra|giraffe|bicycle|car|motorcycle|airplane|bus|train|truck|boat|laptop|tv|cell phone|keyboard|mouse|remote)$/;
+const js=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+async function foodCheck(d){if(!model){await js("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");await js("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");model=await cocoSsd.load()}
+const i=new Image;i.src=d;await i.decode();return(await model.detect(i,20,.65)).some(o=>BAD.test(o.class)&&(o.class!="person"||o.bbox[2]*o.bbox[3]>i.width*i.height*.25))}
+let checking=false;
+pick=f=>shrink(f,600,async d=>{checking=true;toast("Fotoğraf kontrol ediliyor…");try{if(await foodCheck(d))toast("Bu fotoğrafta yemek dışında ilgisiz içerikler tespit edildi. Lütfen yalnızca ilanını verdiğiniz yemeğin fotoğrafını yükleyin.");else{photo=d;if($("pv"))$("pv").src=d;toast("Fotoğraf eklendi")}}catch(e){toast("Fotoğraf kontrol edilemedi. İnternetinizi kontrol edip tekrar seçin.")}checking=false});
+publish=(f=>()=>checking?toast("Fotoğraf kontrolü bitmedi"):f())(publish);
 theme();go("welcome");
 function refresh(){if(!["home","mine","msgs","chat","profile","ad","notes","done"].includes(page))return;const k=[...document.querySelectorAll("input[id],input[placeholder='Yemek ara...']")].map(e=>[e.id,e.value,e==document.activeElement]);render();k.forEach(([i,val,f])=>{const e=i?$(i):document.querySelector("input[placeholder='Yemek ara...']");if(!e)return;e.value=val;if(f)e.focus();if(!i)e.dispatchEvent(new Event("input"))})}
 au.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];S.ads=[];S.offers=[];if(!u){if(!["welcome","login","register","k","u"].includes(page))go("welcome");return}
