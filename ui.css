@@ -1,0 +1,18 @@
+.btn.alt svg{width:20px;height:20px;vertical-align:-4px;margin-right:10px}
+.wave{margin:-20px -16px 0;height:170px;background:radial-gradient(at 60% 30%,#f5152b,#90000d);border-radius:0 0 0 0/0;clip-path:path('M0 0H600V20C420 40 380 120 240 110S40 110 0 170Z')}
+.wave~.logo{margin-top:-80px;position:relative}
+.round{width:42px;height:42px;border-radius:50%;background:var(--card);box-shadow:0 2px 8px #0002}
+.field{position:relative}.field input{border-radius:30px;padding-right:50px}.field button{position:absolute;right:14px;top:20px}
+.link{color:var(--r);font-weight:700;display:block;margin:8px auto}
+.deco{width:calc(100% + 32px);margin:10px -16px -110px;display:block}[data-t=dark] .deco{opacity:.25}
+.tap{width:100%;display:block;border-radius:22px;margin:12px 0;cursor:pointer}
+.cats i img{width:36px;height:36px;border-radius:10px}
+.list{background:var(--card);border-radius:22px;padding:0 12px}.list>*{display:flex;align-items:center;gap:14px;width:100%;padding:13px 0;border-bottom:1px solid var(--ln);text-align:left}.list>:last-child{border:0}.list span{flex:1}.list select{width:auto;margin:0;padding:4px;border:0}
+.ic{width:40px;height:40px;border-radius:50%;background:#e00a1e14;display:grid;place-items:center}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav svg{display:block;margin:auto}
+.photo{margin:-14px -16px 0;position:relative}.photo>img{width:100%;height:320px;object-fit:cover;display:block}.photo button{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:16px;background:#fff;color:#111}.photo .s{left:auto;right:16px}
+.sheet{background:var(--bg);border-radius:28px 28px 0 0;margin:-28px -16px 0;padding:16px;position:relative}
+.mapbox{position:relative;margin:0 -16px}.mapbox #map{height:70vh;border-radius:0}.float{position:absolute;left:14px;right:14px;z-index:2;width:auto}
+.sw{width:54px;height:30px;accent-color:var(--r)}
+#doc{position:fixed;inset:0;background:var(--bg);z-index:2000;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px 40px;white-space:pre-wrap;line-height:1.5}
