@@ -1,4 +1,4 @@
-const C="fc7";
+const C="fc7.1";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add("./")))});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
