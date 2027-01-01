@@ -1,0 +1,16 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><title>FoodChange – Onay</title>
+<style>body{font-family:-apple-system,Roboto,sans-serif;background:#fff3f4;color:#14141f;text-align:center;padding:48px 24px;max-width:420px;margin:auto}h1 i{color:#e50914}input,button,a.b{display:block;width:100%;box-sizing:border-box;padding:16px;border-radius:30px;border:0;margin:12px 0;font-size:16px}button,a.b{background:#e50914;color:#fff;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#141012;color:#f6eff0}}</style>
+<h1>Food<i>Change</i></h1><p id="m"></p><input id="p" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password" hidden><button id="btn" hidden></button><a class="b" id="home" href="/" hidden>FoodChange’i aç</a>
+<script>
+const KEY="AIzaSyBdqp4e1X7RKccE-UQ0-DhoDyF9OBoeD3U",q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode"),$=i=>document.getElementById(i);
+const T={verifyEmail:["E-posta adresini doğrulamak için düğmeye dokun.","E-postamı doğrula","E-posta adresin doğrulandı. Uygulamada Profil Bilgileri’nden kontrol edebilirsin."],
+verifyAndChangeEmail:["Yeni e-posta adresini onaylamak için düğmeye dokun.","Yeni e-postamı onayla","E-posta adresin değiştirildi. Yeni adresinle giriş yap."],
+recoverEmail:["E-posta değişikliğini geri almak için düğmeye dokun.","Değişikliği geri al","Eski e-posta adresin geri yüklendi. Şifreni de değiştirmeni öneririz."],
+resetPassword:["Yeni şifreni yaz.","Şifremi değiştir","Şifren değiştirildi. Yeni şifrenle giriş yap."]}[mode];
+const done=t=>{$("m").textContent=t;$("p").hidden=$("btn").hidden=true;$("home").hidden=false};
+history.replaceState(null,"",location.pathname);
+if(!T||!code)done("Bu bağlantı geçersiz. E-postadaki bağlantıya yeniden dokun.");else{$("m").textContent=T[0];$("btn").textContent=T[1];$("btn").hidden=false;$("p").hidden=mode!="resetPassword";
+$("btn").onclick=async()=>{const body={oobCode:code};if(mode=="resetPassword"){if($("p").value.length<6)return $("m").textContent="Şifre en az 6 karakter olmalı.";body.newPassword=$("p").value}
+$("btn").disabled=true;try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${mode=="resetPassword"?"resetPassword":"update"}?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),j=await r.json();
+if(r.ok)return done(T[2]);const e=j.error?.message||"";if(/OOB_CODE/.test(e))return done("Bağlantının süresi dolmuş ya da daha önce kullanılmış. Uygulamadan yeni bir e-posta iste.");$("m").textContent="İşlem yapılamadı: "+e}catch(x){$("m").textContent="İnternet bağlantını kontrol edip tekrar dene."}$("btn").disabled=false}}
+</script></html>
