@@ -165,7 +165,7 @@ P.profile=()=>{const m=S.ads.filter(a=>a.by==uid()),n=user().displayName||"Üye"
 P.edit=()=>head("Profil Bilgileri")+`<input id="nm" placeholder="Ad Soyad" value="${esc(user().displayName||"")}"><input id="co" placeholder="Çalıştığınız işletme / şirket" value="${esc(me.company||"")}">`+btn("Kaydet","v('nm')?saveMe({name:v('nm'),company:v('co')}):toast('Ad gerekli')","p")+(me.photo?btn("Profil fotoğrafını kaldır","saveMe({photo:''})"):"");
 const IC={home:'<path d="M3 11l9-8 9 8v10H3zM10 21v-6h4v6"/>',map:'<path d="M12 22s-7-7-7-12a7 7 0 0114 0c0 5-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/>',msgs:'<path d="M12 3a9 9 0 11-4 17l-5 1 1.5-4.5A9 9 0 0112 3z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/>',profile:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-9 16-9 16 0z"/>'};
 const oldRender=render;render=()=>{oldRender();const n=document.querySelector("nav");if(n)n.innerHTML=[["home","Ana Sayfa"],["map","Harita"],["add",""],["msgs","Mesajlar"],["profile","Profil"]].map(([p,t])=>p=="add"?`<button class="plus" aria-label="İlan ver" onclick="go('add')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:`<button class="${page==p?"on":""}" onclick="go('${p}')"><svg viewBox="0 0 24 24">${IC[p]}</svg>${t}</button>`).join("")};
-P.login=(f=>()=>f().split('<p class="ce m">veya')[0])(P.login);P.register=(f=>()=>f().split('<button class="b off"')[0])(P.register);let rates=[],stops=[];const VER="7.8",APK="https://foodchange.com.tr/FoodChange.apk",SITE="https://foodchange.com.tr/";
+P.login=(f=>()=>f().split('<p class="ce m">veya')[0])(P.login);P.register=(f=>()=>f().split('<button class="b off"')[0])(P.register);let rates=[],stops=[];const VER="7.9",APK="https://foodchange.com.tr/FoodChange.apk",SITE="https://foodchange.com.tr/";
 expired=a=>a.done||a.exp&&a.exp<Date.now();
 const oldLeft=left;left=a=>a.done?"Tamamlandı":oldLeft(a);
 const avg=id=>{const r=rates.filter(x=>x.to==id);return r.length?"★ "+(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1)+" ("+r.length+")":"Henüz puan yok"};
@@ -186,7 +186,7 @@ P.chat=()=>{const o=chatOf(arg);if(!o)return head("Sohbet");const own=o.members[
 P.notes=()=>head("Bildirimler")+chats(o=>(o.msgs[o.msgs.length-1]||{u:uid()}).u!=uid());
 const ok=()=>true;
 publish=(f=>()=>ok()&&f())(publish);offer=(f=>id=>ok()&&f(id))(offer);
-P.verify=()=>head("E-posta Doğrulama")+`<p class="ce">${esc(user().email)} adresine doğrulama bağlantısı gönderin, bağlantıya dokunun ve buraya dönün. İstenmeyen klasörüne de bakın.</p>`+btn("Doğruladım","checkV()","p")+btn("Bağlantıyı gönder","user().sendEmailVerification().then(()=>toast('Gönderildi'),fail)");
+P.verify=()=>head("E-posta Doğrulama")+`<p class="ce">${esc(user().email)} adresine doğrulama bağlantısı gönderin, bağlantıya dokunun ve buraya dönün. İstenmeyen klasörüne de bakın.</p>`+btn("Doğruladım","checkV()","p")+btn("Bağlantıyı gönder","user().sendEmailVerification({url:'https://foodchange.com.tr'}).then(()=>toast('Gönderildi'),fail)");
 async function checkV(){try{await user().reload();await user().getIdToken(true);user().emailVerified?go("perms"):toast("Henüz doğrulanmamış")}catch(e){fail(e)}}
 const wave=f=>()=>'<div class="hero s"></div>'+f();P.login=wave(P.login);P.register=wave(P.register);
 P.reset=wave(()=>`<button class="b" onclick="go('login')">‹ Geri</button><h1 class="ce">Şifre Sıfırlama</h1><p class="ce m">Sıfırlama bağlantısı e-postanıza gönderilir.</p><input id="em" type="email" placeholder="E-posta adresiniz">`+btn("Bağlantı Gönder","reset()","p"));
@@ -341,7 +341,7 @@ const safeAd=a=>({...a,img:pic(a.img),ownerPhoto:pic(a.ownerPhoto),lat:num(a.lat
 async function syncVerified(){if(!user()||!navigator.onLine)return;try{await user().reload();await user().getIdToken(true);const ok=!!user().emailVerified,b=db.batch();let n=0;S.ads.filter(a=>a.by==uid()&&!!a.verified!=ok).forEach(a=>{b.update(db.collection("ads").doc(a.id),{verified:ok});n++});if(n)await b.commit();if(page=="edit"||page=="profile")refresh()}catch(e){}}
 au.onAuthStateChanged(u=>{if(u)setTimeout(syncVerified,2500)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncVerified();queryPerms()}});
-function sendV(){user().sendEmailVerification().then(()=>toast("Doğrulama bağlantısı gönderildi"),fail)}
+function sendV(){user().sendEmailVerification({url:'https://foodchange.com.tr'}).then(()=>toast("Doğrulama bağlantısı gönderildi"),fail)}
 async function changeMail(){const m=v("nmail").toLowerCase();if(!okMail(m))return toast(MAILMSG);try{await user().reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user().email,$("npw").value));await user().verifyBeforeUpdateEmail(m);toast("Yeni adrese bağlantı gönderildi. Onaylayınca e-postanız değişir.")}catch(e){fail(e)}}
 saveProfile=()=>{if(!v("ad"))return toast("Ad gerekli");saveMe({name:(v("ad")+" "+v("soy")).trim().slice(0,80),company:v("co"),il:$("il").value,ilce:$("ilce").value})};
 let camAsked=false;
